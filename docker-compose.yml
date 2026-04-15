@@ -1,0 +1,49 @@
+services:
+  postgres:
+    container_name: postgres-container
+    image: postgres:17
+    environment:
+      POSTGRES_USER: "user"
+      POSTGRES_PASSWORD: "password"
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: "db"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    restart: always
+
+  migrate:
+    container_name: migration-container
+    build: ./migration-container
+    environment:
+      POSTGRES_USER: "user"
+      POSTGRES_PASSWORD: "password"
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: "db"
+      MIGRATION_VERSION: "0"
+    depends_on:
+      - postgres
+
+  app:
+    container_name: app-container
+    build: .
+    environment:
+      POSTGRES_USER: "user"
+      POSTGRES_PASSWORD: "password"
+      POSTGRES_HOST: "postgres"
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: "db"
+      POSTGRES_TEST_DB: "app_test"
+      APP_PORT: "8080"
+      SECRET: "super_secret"
+      APP_ENV: "test"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - migrate
+    restart: on-failure
+volumes:
+  pgdata:

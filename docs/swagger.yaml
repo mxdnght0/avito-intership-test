@@ -1,0 +1,678 @@
+basePath: /
+definitions:
+  bookingservice.PaginationInfo:
+    properties:
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        type: integer
+    type: object
+  scheduleservice.SimpleTime:
+    properties:
+      time.Time:
+        type: string
+    type: object
+  swaggertypes.BookingResponse:
+    properties:
+      conferenceLink:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      slotId:
+        type: string
+      status:
+        type: string
+      userId:
+        type: string
+    type: object
+  swaggertypes.CancelBookingResponse:
+    properties:
+      conferenceLink:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      slotId:
+        type: string
+      status:
+        type: string
+      userId:
+        type: string
+    type: object
+  swaggertypes.CreateBookingRequest:
+    properties:
+      createConferenceLink:
+        type: boolean
+      slotId:
+        type: string
+      user_id:
+        type: string
+    type: object
+  swaggertypes.CreateRoomRequest:
+    properties:
+      capacity:
+        type: integer
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  swaggertypes.CreateRoomResponse:
+    properties:
+      capacity:
+        type: integer
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  swaggertypes.CreateScheduleRequest:
+    properties:
+      daysOfWeek:
+        items:
+          type: integer
+        type: array
+      endTime:
+        $ref: '#/definitions/scheduleservice.SimpleTime'
+      startTime:
+        $ref: '#/definitions/scheduleservice.SimpleTime'
+    required:
+    - daysOfWeek
+    - endTime
+    - startTime
+    type: object
+  swaggertypes.CreateScheduleResponse:
+    properties:
+      daysOfWeek:
+        items:
+          type: integer
+        type: array
+      endTime:
+        $ref: '#/definitions/scheduleservice.SimpleTime'
+      id:
+        type: string
+      roomId:
+        type: string
+      startTime:
+        $ref: '#/definitions/scheduleservice.SimpleTime'
+    type: object
+  swaggertypes.DummyLoginRequest:
+    properties:
+      role:
+        type: string
+    type: object
+  swaggertypes.DummyLoginResponse:
+    properties:
+      token:
+        type: string
+    type: object
+  swaggertypes.ForbiddenErrorDetail:
+    properties:
+      code:
+        example: FORBIDDEN
+        type: string
+      message:
+        example: cannot cancel another user's booking
+        type: string
+    type: object
+  swaggertypes.ForbiddenErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/swaggertypes.ForbiddenErrorDetail'
+    type: object
+  swaggertypes.InternalErrorDetail:
+    properties:
+      code:
+        example: INTERNAL_ERROR
+        type: string
+      message:
+        example: internal server error
+        type: string
+    type: object
+  swaggertypes.InternalErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/swaggertypes.InternalErrorDetail'
+    type: object
+  swaggertypes.InvalidErrorDetail:
+    properties:
+      code:
+        example: INVALID_REQUEST
+        type: string
+      message:
+        example: invalid request
+        type: string
+    type: object
+  swaggertypes.InvalidErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/swaggertypes.InvalidErrorDetail'
+    type: object
+  swaggertypes.ListBookingsResponse:
+    properties:
+      bookings:
+        items:
+          $ref: '#/definitions/swaggertypes.BookingResponse'
+        type: array
+      pagination:
+        $ref: '#/definitions/bookingservice.PaginationInfo'
+    type: object
+  swaggertypes.ListRoomsResponse:
+    properties:
+      rooms:
+        items:
+          $ref: '#/definitions/swaggertypes.RoomResponse'
+        type: array
+    type: object
+  swaggertypes.ListSlotsResponse:
+    properties:
+      slots:
+        items:
+          $ref: '#/definitions/swaggertypes.SlotResponse'
+        type: array
+    type: object
+  swaggertypes.ListUserBookingsResponse:
+    properties:
+      bookings:
+        items:
+          $ref: '#/definitions/swaggertypes.UserBookingResponse'
+        type: array
+    type: object
+  swaggertypes.LoginUserRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  swaggertypes.LoginUserResponse:
+    properties:
+      token:
+        type: string
+    type: object
+  swaggertypes.RegisterUserRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      role:
+        type: string
+    type: object
+  swaggertypes.RegisterUserResponse:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      role:
+        type: string
+    type: object
+  swaggertypes.RoomResponse:
+    properties:
+      capacity:
+        type: integer
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  swaggertypes.SlotResponse:
+    properties:
+      end:
+        type: string
+      id:
+        type: string
+      roomId:
+        type: string
+      start:
+        type: string
+    type: object
+  swaggertypes.UserBookingResponse:
+    properties:
+      conferenceLink:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      slotId:
+        type: string
+      status:
+        type: string
+      userId:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Тестовый сервис бронирования
+  title: Example API
+  version: "1.0"
+paths:
+  /bookings/{bookingId}/cancel:
+    post:
+      description: Операция идемпотентна; нельзя отменить чужую бронь
+      parameters:
+      - description: ID брони
+        in: path
+        name: bookingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swaggertypes.CancelBookingResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swaggertypes.ForbiddenErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отменить бронь (только своя бронь, только user)
+      tags:
+      - Bookings
+  /bookings/create:
+    post:
+      consumes:
+      - application/json
+      description: userId берется из JWT; если слот в прошлом — 400
+      parameters:
+      - description: Параметры брони
+        in: body
+        name: createBookingRequest
+        required: true
+        schema:
+          $ref: '#/definitions/swaggertypes.CreateBookingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/swaggertypes.BookingResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать бронь на слот (только user)
+      tags:
+      - Bookings
+  /bookings/list:
+    get:
+      description: Только для роли admin; поддерживает параметры page и pageSize
+      parameters:
+      - description: Номер страницы (c 1)
+        in: query
+        name: page
+        type: integer
+      - description: Размер страницы (до 100)
+        in: query
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swaggertypes.ListBookingsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список всех броней с пагинацией (только admin)
+      tags:
+      - Bookings
+  /bookings/my:
+    get:
+      description: Возвращает брони на будущие слоты для пользователя из JWT
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swaggertypes.ListUserBookingsResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список броней текущего пользователя (только user)
+      tags:
+      - Bookings
+  /dummyLogin:
+    post:
+      consumes:
+      - application/json
+      description: Выдаёт тестовый JWT для указанной роли (admin/user)
+      parameters:
+      - description: Роль (admin/user)
+        in: body
+        name: dummyLoginRequest
+        required: true
+        schema:
+          $ref: '#/definitions/swaggertypes.DummyLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swaggertypes.DummyLoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      summary: Получить тестовый JWT по роли (ОБЯЗАТЕЛЬНО)
+      tags:
+      - Auth
+  /info:
+    get:
+      description: Эндпоинт для healthcheck, всегда возвращает 200 OK без тела
+      responses:
+        "200":
+          description: ok
+          schema:
+            type: string
+      summary: Проверка живости сервиса
+      tags:
+      - Info
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Авторизует пользователя по email и паролю, возвращает JWT.
+      parameters:
+      - description: Данные для входа
+        in: body
+        name: loginRequest
+        required: true
+        schema:
+          $ref: '#/definitions/swaggertypes.LoginUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swaggertypes.LoginUserResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      summary: Авторизация по email и паролю (доп. задача)
+      tags:
+      - Auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт нового пользователя и возвращает его данные.
+      parameters:
+      - description: Данные пользователя
+        in: body
+        name: registerRequest
+        required: true
+        schema:
+          $ref: '#/definitions/swaggertypes.RegisterUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/swaggertypes.RegisterUserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      summary: Регистрация пользователя (доп. задача)
+      tags:
+      - Auth
+  /rooms/{roomId}/schedule/create:
+    post:
+      consumes:
+      - application/json
+      description: Расписание можно создать только один раз для каждой переговорки.
+        Длительность слота 30 мин.
+      parameters:
+      - description: ID переговорки
+        in: path
+        name: roomId
+        required: true
+        type: string
+      - description: Параметры расписания
+        in: body
+        name: scheduleRequest
+        required: true
+        schema:
+          $ref: '#/definitions/swaggertypes.CreateScheduleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/swaggertypes.CreateScheduleResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать расписание переговорки (только admin, только один раз)
+      tags:
+      - Schedules
+  /rooms/{roomId}/slots/list:
+    get:
+      description: Возвращает слоты, не занятые активной бронью.
+      parameters:
+      - description: ID переговорки
+        in: path
+        name: roomId
+        required: true
+        type: string
+      - description: Дата бронирования, формат YYYY-MM-DD
+        in: query
+        name: date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swaggertypes.ListSlotsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список доступных слотов переговорки по дате
+      tags:
+      - Slots
+  /rooms/create:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Параметры комнаты
+        in: body
+        name: createRoomRequest
+        required: true
+        schema:
+          $ref: '#/definitions/swaggertypes.CreateRoomRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/swaggertypes.CreateRoomResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать переговорку (только admin)
+      tags:
+      - Rooms
+  /rooms/list:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/swaggertypes.ListRoomsResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/swaggertypes.InvalidErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/swaggertypes.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список переговорок (admin и user)
+      tags:
+      - Rooms
+swagger: "2.0"
